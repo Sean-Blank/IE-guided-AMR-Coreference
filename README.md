@@ -72,4 +72,4 @@ If there are some bugs, please contact [us](fqiankun@gmail.com).
 python ./damr/training.py
 ```
 
-## 4. More details to be 
+
