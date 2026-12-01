@@ -1,0 +1,54 @@
+{
+  "format": "damr-1",
+  "doc_id": "synthetic-dev-gardener",
+  "source_doc_id": "synthetic-original-gardener-story-001",
+  "corpus": "synthetic",
+  "split": "dev",
+  "synthetic": true,
+  "metadata": {
+    "purpose_zh": "原创开发集接口样例，非真实 MS-AMR/LP 数据，不用于论文指标。文本与所有其他示例不同。",
+    "graph_origin": "handcrafted_synthetic_AMR_and_alignments",
+    "supervision_zh": "仅提供图参考类型与图共指链；没有 teacher 或 text_gold。缺少 teacher 应显式报错，不能冒充教师运行后得到空链。此例适用于 backbone 或无需测试教师输入的 multitask 模型验证。",
+    "leakage_zh": "保持来源文档稳定 ID；不得参与训练或预训练。"
+  },
+  "sentences": [
+    {
+      "id": "dev.gardener.1",
+      "text": "A gardener opened the shed.",
+      "tokens": ["A", "gardener", "opened", "the", "shed", "."],
+      "speaker": "narrator",
+      "root": "dev.gardener.1::o",
+      "nodes": [
+        {"id": "dev.gardener.1::o", "variable": "o", "concept": "open-01", "type": "ver", "align": [2]},
+        {"id": "dev.gardener.1::g", "variable": "g", "concept": "gardener", "type": "ent", "align": [1]},
+        {"id": "dev.gardener.1::s", "variable": "s", "concept": "shed", "type": "ent", "align": [4]}
+      ],
+      "attributes": [],
+      "edges": [
+        ["dev.gardener.1::o", ":ARG0", "dev.gardener.1::g"],
+        ["dev.gardener.1::o", ":ARG1", "dev.gardener.1::s"]
+      ]
+    },
+    {
+      "id": "dev.gardener.2",
+      "text": "She described the opening.",
+      "tokens": ["She", "described", "the", "opening", "."],
+      "speaker": "narrator",
+      "root": "dev.gardener.2::d",
+      "nodes": [
+        {"id": "dev.gardener.2::d", "variable": "d", "concept": "describe-01", "type": "ver", "align": [1]},
+        {"id": "dev.gardener.2::s", "variable": "s", "concept": "she", "type": "ent", "align": [0]},
+        {"id": "dev.gardener.2::o", "variable": "o", "concept": "open-01", "type": "ver", "align": [3]}
+      ],
+      "attributes": [],
+      "edges": [
+        ["dev.gardener.2::d", ":ARG0", "dev.gardener.2::s"],
+        ["dev.gardener.2::d", ":ARG1", "dev.gardener.2::o"]
+      ]
+    }
+  ],
+  "amr_clusters": [
+    ["dev.gardener.1::g", "dev.gardener.2::s"],
+    ["dev.gardener.1::o", "dev.gardener.2::o"]
+  ]
+}

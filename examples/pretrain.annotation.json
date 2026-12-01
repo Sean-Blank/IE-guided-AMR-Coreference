@@ -1,0 +1,67 @@
+{
+  "format": "damr-1",
+  "doc_id": "synthetic-pretrain-sailor",
+  "source_doc_id": "synthetic-original-sailor-story-001",
+  "corpus": "synthetic",
+  "split": "pretrain",
+  "synthetic": true,
+  "metadata": {
+    "purpose_zh": "原创的图预训练接口样例；不是实际 AMR-gold 或 AMR-silver 预训练数据，不支持论文实验结论。",
+    "graph_origin": "handcrafted_synthetic_AMR_and_alignments; no parser or aligner was run",
+    "supervision_zh": "仅提供结构与合成 teacher 缓存；故意省略所有 node.type、amr_clusters、text_gold，不能把图共指金标泄漏到预训练。",
+    "leakage_zh": "文本及 source_doc_id 与训练、开发和 LP 测试样例均不同；真实预训练语料仍须逐个检查所有留出文档及其派生版本。"
+  },
+  "sentences": [
+    {
+      "id": "pretrain.sailor.1",
+      "text": "A sailor inspected a compass.",
+      "tokens": ["A", "sailor", "inspected", "a", "compass", "."],
+      "speaker": "narrator",
+      "root": "pretrain.sailor.1::i",
+      "nodes": [
+        {"id": "pretrain.sailor.1::i", "variable": "i", "concept": "inspect-01", "align": [2]},
+        {"id": "pretrain.sailor.1::s", "variable": "s", "concept": "sailor", "align": [1]},
+        {"id": "pretrain.sailor.1::c", "variable": "c", "concept": "compass", "align": [4]}
+      ],
+      "attributes": [],
+      "edges": [
+        ["pretrain.sailor.1::i", ":ARG0", "pretrain.sailor.1::s"],
+        ["pretrain.sailor.1::i", ":ARG1", "pretrain.sailor.1::c"]
+      ]
+    },
+    {
+      "id": "pretrain.sailor.2",
+      "text": "He discussed the inspection.",
+      "tokens": ["He", "discussed", "the", "inspection", "."],
+      "speaker": "narrator",
+      "root": "pretrain.sailor.2::d",
+      "nodes": [
+        {"id": "pretrain.sailor.2::d", "variable": "d", "concept": "discuss-01", "align": [1]},
+        {"id": "pretrain.sailor.2::h", "variable": "h", "concept": "he", "align": [0]},
+        {"id": "pretrain.sailor.2::i", "variable": "i", "concept": "inspect-01", "align": [3]}
+      ],
+      "attributes": [],
+      "edges": [
+        ["pretrain.sailor.2::d", ":ARG0", "pretrain.sailor.2::h"],
+        ["pretrain.sailor.2::d", ":ARG1", "pretrain.sailor.2::i"]
+      ]
+    }
+  ],
+  "teacher": {
+    "provenance": {
+      "producer": "handwritten_cache_format_example",
+      "synthetic_outputs": true,
+      "executed_models": [],
+      "intended_entity_teacher": "Maverick (not executed)",
+      "intended_event_teacher": "UIE plus document-local event clustering (not executed)",
+      "note_zh": "手写的词级预测缓存仅用于验证图-文本投影；不伪称实际运行任何外部教师。"
+    },
+    "mentions": [
+      {"id": "t-sailor", "sentence_id": "pretrain.sailor.1", "start": 0, "end": 2, "kind": "entity", "text": "A sailor"},
+      {"id": "t-he", "sentence_id": "pretrain.sailor.2", "start": 0, "end": 1, "kind": "entity", "text": "He"},
+      {"id": "t-inspected", "sentence_id": "pretrain.sailor.1", "start": 2, "end": 3, "kind": "event", "text": "inspected"},
+      {"id": "t-inspection", "sentence_id": "pretrain.sailor.2", "start": 2, "end": 4, "kind": "event", "text": "the inspection"}
+    ],
+    "clusters": {"entity": [["t-sailor", "t-he"]], "event": [["t-inspected", "t-inspection"]]}
+  }
+}

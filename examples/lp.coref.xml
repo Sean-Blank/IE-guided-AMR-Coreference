@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 原创合成的 LP 风格格式样例；不是小说原文、真实 LP 金标或模型实验结果。 -->
+<!-- 句子顺序从 1 开始仅用于原生 XML 元信息；JSON 的 token/局部节点下标仍从 0 开始。 -->
+<!-- 隐式角色以父谓词占位，一个节点不能表示多个隐式角色或同时加入其他事件链。 -->
+<document docid="lp.synthetic" source_doc_id="synthetic-original-prince-lantern-001" corpus="LP" split="test" synthetic="true">
+  <sentences annotator="synthetic-example-author" docid="lp.synthetic" sourcetype="synthetic">
+    <amr id="lp.synthetic.1" order="1" post="p1" speaker="narrator" su="1"/>
+    <amr id="lp.synthetic.2" order="2" post="p1" speaker="narrator" su="2"/>
+    <amr id="lp.synthetic.3" order="3" post="p1" speaker="narrator" su="3"/>
+  </sentences>
+  <relations>
+    <identity>
+      <identchain relationid="rel-0">
+        <mention concept="prince" id="lp.synthetic.1" variable="p"/>
+        <mention concept="prince" id="lp.synthetic.3" variable="h"/>
+      </identchain>
+      <identchain relationid="rel-1">
+        <mention concept="fox" id="lp.synthetic.1" variable="f"/>
+        <mention concept="fox" id="lp.synthetic.2" variable="f"/>
+        <implicitrole argument="ARG0" id="lp.synthetic.2" parentconcept="read-01" parentvariable="r"/>
+        <implicitrole argument="ARG2" id="lp.synthetic.3" parentconcept="donate-01" parentvariable="d"/>
+      </identchain>
+      <identchain relationid="rel-2">
+        <mention concept="lantern" id="lp.synthetic.1" variable="l"/>
+        <implicitrole argument="ARG1" id="lp.synthetic.3" parentconcept="pack-01" parentvariable="p"/>
+      </identchain>
+      <identchain relationid="rel-3">
+        <mention concept="depart-01" id="lp.synthetic.1" variable="d"/>
+        <mention concept="depart-01" id="lp.synthetic.2" variable="d"/>
+      </identchain>
+    </identity>
+    <subset/>
+    <bridging/>
+  </relations>
+</document>

@@ -1,0 +1,52 @@
+# ::id lp.synthetic.1 ::speaker narrator ::order 1 ::post p1 ::doc_type synthetic
+# ::snt The prince gave the fox a lantern and departed.
+# ::tok The prince gave the fox a lantern and departed .
+# ::doc_id lp.synthetic
+# ::source_doc_id synthetic-original-prince-lantern-001
+# ::corpus LP
+# ::split test
+# ::synthetic true
+# ::node_types {"a":"func","g":"ver","d":"ver","p":"ent","l":"ent","f":"ent"}
+# ::provenance ORIGINAL_SYNTHETIC_FORMAT_EXAMPLE_NOT_NOVEL_TEXT_OR_REAL_LP_GOLD
+(a / and~e.7
+   :op1 (g / give-01~e.2
+           :ARG0 (p / prince~e.1)
+           :ARG1 (l / lantern~e.6)
+           :ARG2 (f / fox~e.4))
+   :op2 (d / depart-01~e.8
+           :ARG0 p))
+
+# ::id lp.synthetic.2 ::speaker narrator ::order 2 ::post p1 ::doc_type synthetic
+# ::snt The departure pleased the fox while a letter was read.
+# ::tok The departure pleased the fox while a letter was read .
+# ::doc_id lp.synthetic
+# ::source_doc_id synthetic-original-prince-lantern-001
+# ::corpus LP
+# ::split test
+# ::synthetic true
+# ::node_types {"p":"ver","d":"ver","f":"ent","r":"ver0","l":"ent"}
+# ::provenance SYNTHETIC_GOLD_READ_IMPLICIT_ARG0_IS_FOX_SEE_IDENTITY_XML
+(p / please-01~e.2
+   :ARG0 (d / depart-01~e.1)
+   :ARG1 (f / fox~e.4)
+   :time (r / read-01~e.9
+            :ARG1 (l / letter~e.7)))
+
+# ::id lp.synthetic.3 ::speaker narrator ::order 3 ::post p1 ::doc_type synthetic
+# ::snt The prince returned, packed, and donated a ribbon.
+# ::tok The prince returned , packed , and donated a ribbon .
+# ::doc_id lp.synthetic
+# ::source_doc_id synthetic-original-prince-lantern-001
+# ::corpus LP
+# ::split test
+# ::synthetic true
+# ::node_types {"a":"func","r":"ver","p":"ver1","d":"ver2","h":"ent","b":"ent"}
+# ::provenance SYNTHETIC_GOLD_PACK_ARG1_IS_LANTERN_DONATE_ARG2_IS_FOX_AND_NODE_IS_INTENTIONALLY_UNALIGNED
+(a / and
+   :op1 (r / return-01~e.2
+           :ARG1 (h / prince~e.1))
+   :op2 (p / pack-01~e.4
+           :ARG0 h)
+   :op3 (d / donate-01~e.7
+           :ARG0 h
+           :ARG1 (b / ribbon~e.9)))

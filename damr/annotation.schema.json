@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:damr:annotation:1",
+  "title": "DAMR 文档级标注格式",
+  "description": "单篇文档的 damr-1 JSON。先使用本 Schema 检查结构，再调用 damr.data.Document.from_dict 检查引用、局部索引边界、节点/句子唯一性及共指链成员互斥。跨文档泄漏须另用 check_disjoint 检查，JSON Schema 无法比较不同文件。",
+  "type": "object",
+  "required": ["format", "doc_id", "source_doc_id", "corpus", "split", "sentences"],
+  "properties": {
+    "format": {"const": "damr-1", "description": "格式版本标识。"},
+    "doc_id": {"$ref": "#/$defs/nonempty", "description": "当前记录的唯一标识。切片或不同图版本可以有不同 doc_id，但必须保留共同的 source_doc_id。"},
+    "source_doc_id": {"$ref": "#/$defs/nonempty", "description": "原始来源文档的稳定标识。人工图、自动解析图、切片和增强版本不得更改此标识以绕过划分检查。训练/预训练与开发/测试之间不得共享 doc_id、source_doc_id 或完全相同的 token 序列。"},
+    "corpus": {"$ref": "#/$defs/nonempty", "description": "例如 MS-AMR、LP 或 synthetic。LP 是保留的跨领域测试集，不能用于训练、预训练或选择超参数。synthetic=true 的 LP 例子仅演示格式，不是真实小说语料。"},
+    "split": {"enum": ["train", "dev", "test", "pretrain", "predict"], "description": "文档所属用途；训练入口应检查期望划分及源文档交集。禁止把测试文本改名后送入预训练。"},
+    "synthetic": {"type": "boolean", "default": false, "description": "true 表示原创合成的格式/烟雾测试样例，不能当作真实语料或论文实验结果。"},
+    "metadata": {"type": "object", "description": "数据来源、授权说明、人工标注/教师预测来源、已知限制及运行提示。内容不参与模型监督。"},
+    "sentences": {
+      "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/sentence"},
+      "description": "保持文档自然顺序。句内 tokens、nodes 和结构边共用局部作用域；节点 ID 在整篇文档中唯一。"
+    },
+    "amr_clusters": {
+      "type": "array", "items": {"$ref": "#/$defs/idCluster"},
+      "description": "人工图侧 identity 共指链：成员是节点 ID，不是 token、文本 mention ID 或概念字符串。允许单例；同一节点只能出现一次；func 不能成为成员。[] 表示标注后没有共指链；缺省表示无图侧共指金标。与 teacher 和 text_gold 严格分离。"
+    },
+    "text_gold": {
+      "$ref": "#/$defs/textAnnotation",
+      "description": "可选的人工文本实体/事件共指标注，供手工标签多任务训练使用。不得由 amr_clusters 或 teacher 冒充人工产生；LP 测试样例故意不提供此字段。"
+    },
+    "teacher": {
+      "$ref": "#/$defs/textAnnotation",
+      "description": "独立、离线的文本教师预测缓存，用于预训练/推理增强/教师标签训练。缺省不同于空预测；空预测仍须显式给出 mentions=[] 与 entity/event 空链表。教师模型与对齐器必须由实际项目另行提供，合成例子并非真实模型输出。"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {"properties": {"corpus": {"pattern": "^(?:[lL][pP]|[lL][iI][tT][tT][lL][eE][ -][pP][rR][iI][nN][cC][eE])$"}}, "required": ["corpus"]},
+      "then": {"properties": {"split": {"enum": ["test", "predict"]}}}
+    }
+  ],
+  "$defs": {
+    "nonempty": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "idCluster": {
+      "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/nonempty"},
+      "description": "非空 ID 列表；跨链互斥以及引用有效性由 Document.from_dict 进一步检查。"
+    },
+    "sentence": {
+      "type": "object", "required": ["id", "tokens", "root", "nodes", "edges"],
+      "properties": {
+        "id": {"$ref": "#/$defs/nonempty", "description": "文档内唯一的句子标识，与文本 mention.sentence_id 相同。"},
+        "text": {"type": "string", "description": "可选的可读原句；定位依据是 tokens，而非字符偏移或此字符串中的空格。"},
+        "tokens": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/nonempty"}, "description": "固定分词后的原始词序列。所有 align/start/end 均引用该序列，不是 BERT WordPiece 的位置，也不是全篇文档位置。"},
+        "speaker": {"$ref": "#/$defs/nonempty", "default": "unknown", "description": "说话人标识；未知时使用 unknown，不伪造人物身份。"},
+        "root": {"$ref": "#/$defs/nonempty", "description": "本句 nodes 中的根节点 ID。"},
+        "nodes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/node"}, "description": "数组顺序定义先行词顺序与节点距离；原生导入按根起始的广度优先顺序排列，与基线约定一致。已处理的基线 JSON 保留其原有索引。"},
+        "edges": {
+          "type": "array", "items": {"$ref": "#/$defs/edge"},
+          "description": "有向句内语义边 [source_node_id, :relation, target_node_id]；源和目标必须是本句节点。相邻句根连接和教师投影边由模型构造，不能伪装成句内原始结构边。"
+        },
+        "attributes": {
+          "type": "array", "items": {"$ref": "#/$defs/attribute"},
+          "description": "可选的 PENMAN 常量属性 [source_node_id, :relation, literal]，例如 :op1 的带引号字符串或 :polarity 的 -；不是额外图节点，不作为结构边或共指成员。literal 保持 PENMAN 字面值字符串。"
+        },
+        "penman": {"type": "string", "description": "可选的原始 PENMAN 图，用于保留原生格式；节点、边和对齐的计算仍以显式 JSON 字段为准。"},
+        "metadata": {"type": "object", "description": "可选句级来源信息，不提供隐式监督。"}
+      },
+      "additionalProperties": false
+    },
+    "node": {
+      "type": "object", "required": ["id", "concept"],
+      "properties": {
+        "id": {"$ref": "#/$defs/nonempty", "description": "文档唯一节点 ID。原生 AMR 导入通常使用 sentence_id::variable，不能只使用跨句可重复的变量名。"},
+        "variable": {"$ref": "#/$defs/nonempty", "description": "原生 PENMAN 的句内变量名；显式保存便于无猜测地导出图或重定向常量属性。它不同于文档唯一 id。"},
+        "concept": {"$ref": "#/$defs/nonempty", "description": "AMR 概念标签，如 prince、depart-01、and；标签相同不代表同一节点或必然共指。"},
+        "align": {
+          "type": "array", "uniqueItems": true, "default": [], "items": {"type": "integer", "minimum": 0},
+          "description": "句内、从零开始的 token 索引列表；可非连续、多对多。[] 或缺省表示未对齐，不填 -1。索引必须小于本句 tokens 长度，由 Document.from_dict 检查。对齐信息不得从测试共指金标反推。"
+        },
+        "type": {
+          "enum": ["func", "ent", "ver", "ver0", "ver1", "ver2"],
+          "description": "论文六分类金标，顺序对应编号 0..5：func 功能/结构节点；ent 实体；ver 未带标注隐式论元的谓词（包括名词化事件）；ver0/ver1/ver2 分别是带隐式 ARG0/ARG1/ARG2 的父谓词。缺省表示没有节点分类金标，可用于预训练或无标签推理；监督训练必须先补齐全部节点类型，不依据字符串自动补金标。"
+        },
+        "implicit_role": {
+          "type": "object", "required": ["parent", "role"],
+          "properties": {
+            "parent": {"$ref": "#/$defs/nonempty", "description": "必须等于当前节点自己的 id；重用父谓词节点，绝不增建虚拟论元节点。"},
+            "role": {"enum": ["ARG0", "ARG1", "ARG2"], "description": "缺省但带共指身份的语义角色；同一谓词不得同时具有这个角色的显式出边。"}
+          },
+          "additionalProperties": false,
+          "description": "单标签父谓词表示；一个节点不能同时表达多个隐式角色，也不能同时在谓词事件链与隐式论元身份链中占位。遇到这些情况应显式报错或采用另行设计的扩展模型，不可复制节点或静默覆盖。"
+        },
+        "metadata": {"type": "object", "description": "可选节点来源信息。"}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {"if": {"required": ["implicit_role"], "properties": {"implicit_role": {"properties": {"role": {"const": "ARG0"}}}}}, "then": {"properties": {"type": {"const": "ver0"}}}},
+        {"if": {"required": ["implicit_role"], "properties": {"implicit_role": {"properties": {"role": {"const": "ARG1"}}}}}, "then": {"properties": {"type": {"const": "ver1"}}}},
+        {"if": {"required": ["implicit_role"], "properties": {"implicit_role": {"properties": {"role": {"const": "ARG2"}}}}}, "then": {"properties": {"type": {"const": "ver2"}}}}
+      ]
+    },
+    "edge": {
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "prefixItems": [
+        {"$ref": "#/$defs/nonempty"},
+        {"type": "string", "pattern": "^:", "description": "保留冒号，例如 :ARG0、:op1、:time。"},
+        {"$ref": "#/$defs/nonempty"}
+      ],
+      "items": false
+    },
+    "attribute": {
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "prefixItems": [
+        {"$ref": "#/$defs/nonempty"},
+        {"type": "string", "pattern": "^:"},
+        {"$ref": "#/$defs/nonempty"}
+      ],
+      "items": false
+    },
+    "mention": {
+      "type": "object", "required": ["id", "sentence_id", "start", "end", "kind"],
+      "properties": {
+        "id": {"$ref": "#/$defs/nonempty", "description": "当前 text_gold 或 teacher 区域内唯一的文本提及 ID。两个区域各自独立。"},
+        "sentence_id": {"$ref": "#/$defs/nonempty", "description": "包含该提及的句子 ID；提及不得跨句。"},
+        "start": {"type": "integer", "minimum": 0, "description": "句内零基 token 起点，包含该位置。"},
+        "end": {"type": "integer", "minimum": 1, "description": "句内零基 token 终点，不包含该位置。必须满足 0 <= start < end <= 本句 token 数。"},
+        "kind": {"enum": ["entity", "event"], "description": "文本实体或事件提及；名词化事件也属于 event。"},
+        "text": {"type": "string", "description": "若提供，必须严格等于用单个空格连接 tokens[start:end] 的结果，用于人工核对半开区间。"},
+        "metadata": {"type": "object", "description": "可选提及来源信息。"}
+      },
+      "additionalProperties": false
+    },
+    "textAnnotation": {
+      "type": "object", "required": ["mentions", "clusters"],
+      "properties": {
+        "mentions": {"type": "array", "items": {"$ref": "#/$defs/mention"}, "description": "文本提及集合；空列表表示明确无预测/无提及。"},
+        "clusters": {
+          "type": "object", "required": ["entity", "event"],
+          "properties": {
+            "entity": {"type": "array", "items": {"$ref": "#/$defs/idCluster"}, "description": "实体 identity 链，成员必须是本区域 kind=entity 的 mention ID。"},
+            "event": {"type": "array", "items": {"$ref": "#/$defs/idCluster"}, "description": "事件 identity 链，成员必须是本区域 kind=event 的 mention ID；不跨文档聚类。"}
+          },
+          "additionalProperties": false,
+          "description": "必须同时存在 entity 和 event 两个键；同一提及不能多次出现或混入另一类型链。"
+        },
+        "provenance": {"type": "object", "description": "建议注明真实生成器/检查点/缓存来源与运行版本；合成样例应写 synthetic_outputs=true、executed_models=[]，禁止声称实际执行 Maverick、UIE 或事件聚类器。人工 text_gold 则注明人工标注来源，不能复制教师预测后冒充。"},
+        "metadata": {"type": "object", "description": "附加说明，不参与监督。"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "format": "damr-1",
+  "doc_id": "synthetic-train-courier",
+  "source_doc_id": "synthetic-original-courier-story-001",
+  "corpus": "synthetic",
+  "split": "train",
+  "synthetic": true,
+  "metadata": {
+    "purpose_zh": "原创的最小训练样例，不是 MS-AMR、LP 或论文真实训练数据；只能进行接口与损失计算冒烟测试。",
+    "graph_origin": "handcrafted_synthetic_AMR_and_alignments",
+    "supervision_zh": "amr_clusters 是图参考链；text_gold 为此构造例单独填写的人工文本链；teacher 是另行手写的缓存示意，使用不同 ID 和不同跨度，不能冒充实际模型输出。",
+    "leakage_zh": "本文件文本和 source_doc_id 与 dev、pretrain、LP、implicit 示例均不同；真实数据所有派生版本必须保留真实 source_doc_id。"
+  },
+  "sentences": [
+    {
+      "id": "train.courier.1",
+      "text": "A courier repaired a bicycle.",
+      "tokens": ["A", "courier", "repaired", "a", "bicycle", "."],
+      "speaker": "narrator",
+      "root": "train.courier.1::r",
+      "nodes": [
+        {"id": "train.courier.1::r", "variable": "r", "concept": "repair-01", "type": "ver", "align": [2]},
+        {"id": "train.courier.1::c", "variable": "c", "concept": "courier", "type": "ent", "align": [1]},
+        {"id": "train.courier.1::b", "variable": "b", "concept": "bicycle", "type": "ent", "align": [4]}
+      ],
+      "attributes": [],
+      "edges": [
+        ["train.courier.1::r", ":ARG0", "train.courier.1::c"],
+        ["train.courier.1::r", ":ARG1", "train.courier.1::b"]
+      ]
+    },
+    {
+      "id": "train.courier.2",
+      "text": "The repair helped her finish a delivery.",
+      "tokens": ["The", "repair", "helped", "her", "finish", "a", "delivery", "."],
+      "speaker": "narrator",
+      "root": "train.courier.2::h",
+      "nodes": [
+        {"id": "train.courier.2::h", "variable": "h", "concept": "help-01", "type": "ver", "align": [2]},
+        {"id": "train.courier.2::r", "variable": "r", "concept": "repair-01", "type": "ver", "align": [1]},
+        {"id": "train.courier.2::s", "variable": "s", "concept": "she", "type": "ent", "align": [3]},
+        {"id": "train.courier.2::f", "variable": "f", "concept": "finish-01", "type": "ver", "align": [4]},
+        {"id": "train.courier.2::d", "variable": "d", "concept": "deliver-01", "type": "ver", "align": [6]}
+      ],
+      "attributes": [],
+      "edges": [
+        ["train.courier.2::h", ":ARG0", "train.courier.2::r"],
+        ["train.courier.2::h", ":ARG1", "train.courier.2::s"],
+        ["train.courier.2::h", ":ARG2", "train.courier.2::f"],
+        ["train.courier.2::f", ":ARG0", "train.courier.2::s"],
+        ["train.courier.2::f", ":ARG1", "train.courier.2::d"],
+        ["train.courier.2::d", ":ARG0", "train.courier.2::s"]
+      ]
+    }
+  ],
+  "amr_clusters": [
+    ["train.courier.1::c", "train.courier.2::s"],
+    ["train.courier.1::r", "train.courier.2::r"]
+  ],
+  "text_gold": {
+    "provenance": {"producer": "manual_annotation_of_synthetic_example", "synthetic_outputs": true, "executed_models": [], "note_zh": "仅为本原创例手写的人工标签，非实际语料人工标注，不从 teacher 字段读取。"},
+    "mentions": [
+      {"id": "g-courier", "sentence_id": "train.courier.1", "start": 0, "end": 2, "kind": "entity", "text": "A courier"},
+      {"id": "g-bicycle", "sentence_id": "train.courier.1", "start": 3, "end": 5, "kind": "entity", "text": "a bicycle"},
+      {"id": "g-repaired", "sentence_id": "train.courier.1", "start": 2, "end": 3, "kind": "event", "text": "repaired"},
+      {"id": "g-repair", "sentence_id": "train.courier.2", "start": 0, "end": 2, "kind": "event", "text": "The repair"},
+      {"id": "g-her", "sentence_id": "train.courier.2", "start": 3, "end": 4, "kind": "entity", "text": "her"},
+      {"id": "g-helped", "sentence_id": "train.courier.2", "start": 2, "end": 3, "kind": "event", "text": "helped"},
+      {"id": "g-finish", "sentence_id": "train.courier.2", "start": 4, "end": 5, "kind": "event", "text": "finish"},
+      {"id": "g-delivery", "sentence_id": "train.courier.2", "start": 5, "end": 7, "kind": "event", "text": "a delivery"}
+    ],
+    "clusters": {
+      "entity": [["g-courier", "g-her"], ["g-bicycle"]],
+      "event": [["g-repaired", "g-repair"], ["g-helped"], ["g-finish"], ["g-delivery"]]
+    }
+  },
+  "teacher": {
+    "provenance": {"producer": "handwritten_cache_format_example", "synthetic_outputs": true, "executed_models": [], "intended_entity_teacher": "Maverick (not executed)", "intended_event_teacher": "UIE plus document-local event clustering (not executed)", "note_zh": "故意仅选词头并漏掉部分单例，演示 teacher 不等同于 text_gold。没有真实教师推理或准确率声明。"},
+    "mentions": [
+      {"id": "t-courier", "sentence_id": "train.courier.1", "start": 1, "end": 2, "kind": "entity", "text": "courier"},
+      {"id": "t-her", "sentence_id": "train.courier.2", "start": 3, "end": 4, "kind": "entity", "text": "her"},
+      {"id": "t-repaired", "sentence_id": "train.courier.1", "start": 2, "end": 3, "kind": "event", "text": "repaired"},
+      {"id": "t-repair", "sentence_id": "train.courier.2", "start": 1, "end": 2, "kind": "event", "text": "repair"}
+    ],
+    "clusters": {"entity": [["t-courier", "t-her"]], "event": [["t-repaired", "t-repair"]]}
+  }
+}

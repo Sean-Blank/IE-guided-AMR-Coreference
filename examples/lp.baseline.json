@@ -1,0 +1,66 @@
+[
+  {
+    "doc_id": "lp.synthetic",
+    "source_doc_id": "synthetic-original-prince-lantern-001",
+    "corpus": "LP",
+    "split": "test",
+    "synthetic": true,
+    "metadata": {
+      "purpose": "旧基线数组格式的原创合成样例；与 lp.annotation.json、lp.amr、lp.coref.xml 的图、对齐和 identity 链逐项对应，不是真实 LP 数据。",
+      "annotation_origin": "handcrafted-synthetic-format-example",
+      "concept_order": "逐句 concept/node_ids/alignment/concept_type 共用相同局部节点顺序；根为下标 0。不要根据 PENMAN 的字符串位置猜节点下标。",
+      "indexing": "edge=[不含冒号的关系,句内零基源节点下标,句内零基目标节点下标]；cluster 成员=[零基句下标,零基句内节点下标,tag]。",
+      "tag_meanings": {"-1": "显式节点提及，ent/ver 由 concept_type 区分", "0": "父谓词的隐式 ARG0", "1": "父谓词的隐式 ARG1", "2": "父谓词的隐式 ARG2"},
+      "six_way_extension": "原基线五类语义不足以区分论文的 ent/ver；concept_type 字符串列表显式保留 func/ent/ver/ver0/ver1/ver2。未经适配的旧训练器可能忽略该扩展。",
+      "alignment": "整数为单一零基 token 位置，-1 为未对齐；多对齐可用位置列表。此处所有位置与 lp.annotation.json 一致。",
+      "teacher_cache": "文本教师缓存只在 lp.annotation.json；旧基线格式本身不表示 teacher/text_gold。"
+    },
+    "data": [
+      {
+        "id_info": "lp.synthetic.1 ::speaker narrator ::order 1 ::post p1 ::doc_type synthetic",
+        "token": "The prince gave the fox a lantern and departed .",
+        "token_len": 10,
+        "amr": "(a / and :op1 (g / give-01 :ARG0 (p / prince) :ARG1 (l / lantern) :ARG2 (f / fox)) :op2 (d / depart-01 :ARG0 p))",
+        "root": 0,
+        "concept": ["and", "give-01", "depart-01", "prince", "lantern", "fox"],
+        "concept_len": 6,
+        "node_ids": ["lp.synthetic.1::a", "lp.synthetic.1::g", "lp.synthetic.1::d", "lp.synthetic.1::p", "lp.synthetic.1::l", "lp.synthetic.1::f"],
+        "concept_type": ["func", "ver", "ver", "ent", "ent", "ent"],
+        "alignment": [7, 2, 8, 1, 6, 4],
+        "edge": [["op1", 0, 1], ["op2", 0, 2], ["ARG0", 1, 3], ["ARG1", 1, 4], ["ARG2", 1, 5], ["ARG0", 2, 3]]
+      },
+      {
+        "id_info": "lp.synthetic.2 ::speaker narrator ::order 2 ::post p1 ::doc_type synthetic",
+        "token": "The departure pleased the fox while a letter was read .",
+        "token_len": 11,
+        "amr": "(p / please-01 :ARG0 (d / depart-01) :ARG1 (f / fox) :time (r / read-01 :ARG1 (l / letter)))",
+        "root": 0,
+        "concept": ["please-01", "depart-01", "fox", "read-01", "letter"],
+        "concept_len": 5,
+        "node_ids": ["lp.synthetic.2::p", "lp.synthetic.2::d", "lp.synthetic.2::f", "lp.synthetic.2::r", "lp.synthetic.2::l"],
+        "concept_type": ["ver", "ver", "ent", "ver0", "ent"],
+        "alignment": [2, 1, 4, 9, 7],
+        "edge": [["ARG0", 0, 1], ["ARG1", 0, 2], ["time", 0, 3], ["ARG1", 3, 4]]
+      },
+      {
+        "id_info": "lp.synthetic.3 ::speaker narrator ::order 3 ::post p1 ::doc_type synthetic",
+        "token": "The prince returned , packed , and donated a ribbon .",
+        "token_len": 11,
+        "amr": "(a / and :op1 (r / return-01 :ARG1 (h / prince)) :op2 (p / pack-01 :ARG0 h) :op3 (d / donate-01 :ARG0 h :ARG1 (b / ribbon)))",
+        "root": 0,
+        "concept": ["and", "return-01", "pack-01", "donate-01", "prince", "ribbon"],
+        "concept_len": 6,
+        "node_ids": ["lp.synthetic.3::a", "lp.synthetic.3::r", "lp.synthetic.3::p", "lp.synthetic.3::d", "lp.synthetic.3::h", "lp.synthetic.3::b"],
+        "concept_type": ["func", "ver", "ver1", "ver2", "ent", "ent"],
+        "alignment": [-1, 2, 4, 7, 1, 9],
+        "edge": [["op1", 0, 1], ["op2", 0, 2], ["op3", 0, 3], ["ARG1", 1, 4], ["ARG0", 2, 4], ["ARG0", 3, 4], ["ARG1", 3, 5]]
+      }
+    ],
+    "cluster": [
+      [[0, 3, -1], [2, 4, -1]],
+      [[0, 5, -1], [1, 2, -1], [1, 3, 0], [2, 3, 2]],
+      [[0, 4, -1], [2, 2, 1]],
+      [[0, 2, -1], [1, 1, -1]]
+    ]
+  }
+]

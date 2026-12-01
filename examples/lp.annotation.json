@@ -1,0 +1,128 @@
+{
+  "format": "damr-1",
+  "doc_id": "lp.synthetic",
+  "source_doc_id": "synthetic-original-prince-lantern-001",
+  "corpus": "LP",
+  "split": "test",
+  "synthetic": true,
+  "metadata": {
+    "purpose": "LP 风格的原创三句格式示例；仅用于接口/烟雾测试，不是真实《小王子》原文、LP 标注或论文实验结果。",
+    "annotation_origin": "本文件的图、六分类和 identity 链均为手工构造的合成示例，而非发布语料的真实 gold。",
+    "indexing": "align 为句内零基列表；文本 mention 为句内零基半开 [start,end)。不是 WordPiece 索引。",
+    "six_way_types": ["func", "ent", "ver", "ver0", "ver1", "ver2"],
+    "implicit_roles": "read-01 的隐式 ARG0 为 fox，pack-01 的隐式 ARG1 为 lantern，donate-01 的隐式 ARG2 为 fox。父谓词节点自身参与对应身份链，不增添虚拟节点。",
+    "single_label_limit": "六分类头每个节点只能表示一个身份；不能同时表示多个隐式角色，或同时把同一谓词作为事件及隐式论元加入不同链。",
+    "unaligned_node": "lp.synthetic.3::a 的 align=[] 故意演示漏对齐；其对应原生 PENMAN 概念不带 ~e。不能把空对齐填成 token 0。",
+    "nominal_event": "departed 和 departure 对齐到不同句子的 depart-01，组成事件链；名词化表面形式不把图谓词改成 ent。",
+    "heldout_policy": "LP 仅用作跨领域测试。这里不提供 text_gold；teacher 是独立合成缓存，不是图 gold 的替代，也未实际运行外部教师模型。",
+    "native_files": ["lp.amr", "lp.coref.xml", "lp.baseline.json"]
+  },
+  "sentences": [
+    {
+      "id": "lp.synthetic.1",
+      "text": "The prince gave the fox a lantern and departed.",
+      "tokens": ["The", "prince", "gave", "the", "fox", "a", "lantern", "and", "departed", "."],
+      "speaker": "narrator",
+      "root": "lp.synthetic.1::a",
+      "nodes": [
+        {"id": "lp.synthetic.1::a", "variable": "a", "concept": "and", "align": [7], "type": "func"},
+        {"id": "lp.synthetic.1::g", "variable": "g", "concept": "give-01", "align": [2], "type": "ver"},
+        {"id": "lp.synthetic.1::d", "variable": "d", "concept": "depart-01", "align": [8], "type": "ver"},
+        {"id": "lp.synthetic.1::p", "variable": "p", "concept": "prince", "align": [1], "type": "ent"},
+        {"id": "lp.synthetic.1::l", "variable": "l", "concept": "lantern", "align": [6], "type": "ent"},
+        {"id": "lp.synthetic.1::f", "variable": "f", "concept": "fox", "align": [4], "type": "ent"}
+      ],
+      "edges": [
+        ["lp.synthetic.1::a", ":op1", "lp.synthetic.1::g"],
+        ["lp.synthetic.1::a", ":op2", "lp.synthetic.1::d"],
+        ["lp.synthetic.1::g", ":ARG0", "lp.synthetic.1::p"],
+        ["lp.synthetic.1::g", ":ARG1", "lp.synthetic.1::l"],
+        ["lp.synthetic.1::g", ":ARG2", "lp.synthetic.1::f"],
+        ["lp.synthetic.1::d", ":ARG0", "lp.synthetic.1::p"]
+      ],
+      "attributes": []
+    },
+    {
+      "id": "lp.synthetic.2",
+      "text": "The departure pleased the fox while a letter was read.",
+      "tokens": ["The", "departure", "pleased", "the", "fox", "while", "a", "letter", "was", "read", "."],
+      "speaker": "narrator",
+      "root": "lp.synthetic.2::p",
+      "nodes": [
+        {"id": "lp.synthetic.2::p", "variable": "p", "concept": "please-01", "align": [2], "type": "ver"},
+        {"id": "lp.synthetic.2::d", "variable": "d", "concept": "depart-01", "align": [1], "type": "ver"},
+        {"id": "lp.synthetic.2::f", "variable": "f", "concept": "fox", "align": [4], "type": "ent"},
+        {"id": "lp.synthetic.2::r", "variable": "r", "concept": "read-01", "align": [9], "type": "ver0", "implicit_role": {"parent": "lp.synthetic.2::r", "role": "ARG0"}},
+        {"id": "lp.synthetic.2::l", "variable": "l", "concept": "letter", "align": [7], "type": "ent"}
+      ],
+      "edges": [
+        ["lp.synthetic.2::p", ":ARG0", "lp.synthetic.2::d"],
+        ["lp.synthetic.2::p", ":ARG1", "lp.synthetic.2::f"],
+        ["lp.synthetic.2::p", ":time", "lp.synthetic.2::r"],
+        ["lp.synthetic.2::r", ":ARG1", "lp.synthetic.2::l"]
+      ],
+      "attributes": []
+    },
+    {
+      "id": "lp.synthetic.3",
+      "text": "The prince returned, packed, and donated a ribbon.",
+      "tokens": ["The", "prince", "returned", ",", "packed", ",", "and", "donated", "a", "ribbon", "."],
+      "speaker": "narrator",
+      "root": "lp.synthetic.3::a",
+      "nodes": [
+        {"id": "lp.synthetic.3::a", "variable": "a", "concept": "and", "align": [], "type": "func"},
+        {"id": "lp.synthetic.3::r", "variable": "r", "concept": "return-01", "align": [2], "type": "ver"},
+        {"id": "lp.synthetic.3::p", "variable": "p", "concept": "pack-01", "align": [4], "type": "ver1", "implicit_role": {"parent": "lp.synthetic.3::p", "role": "ARG1"}},
+        {"id": "lp.synthetic.3::d", "variable": "d", "concept": "donate-01", "align": [7], "type": "ver2", "implicit_role": {"parent": "lp.synthetic.3::d", "role": "ARG2"}},
+        {"id": "lp.synthetic.3::h", "variable": "h", "concept": "prince", "align": [1], "type": "ent"},
+        {"id": "lp.synthetic.3::b", "variable": "b", "concept": "ribbon", "align": [9], "type": "ent"}
+      ],
+      "edges": [
+        ["lp.synthetic.3::a", ":op1", "lp.synthetic.3::r"],
+        ["lp.synthetic.3::a", ":op2", "lp.synthetic.3::p"],
+        ["lp.synthetic.3::a", ":op3", "lp.synthetic.3::d"],
+        ["lp.synthetic.3::r", ":ARG1", "lp.synthetic.3::h"],
+        ["lp.synthetic.3::p", ":ARG0", "lp.synthetic.3::h"],
+        ["lp.synthetic.3::d", ":ARG0", "lp.synthetic.3::h"],
+        ["lp.synthetic.3::d", ":ARG1", "lp.synthetic.3::b"]
+      ],
+      "attributes": []
+    }
+  ],
+  "amr_clusters": [
+    ["lp.synthetic.1::p", "lp.synthetic.3::h"],
+    ["lp.synthetic.1::f", "lp.synthetic.2::f", "lp.synthetic.2::r", "lp.synthetic.3::d"],
+    ["lp.synthetic.1::l", "lp.synthetic.3::p"],
+    ["lp.synthetic.1::d", "lp.synthetic.2::d"]
+  ],
+  "teacher": {
+    "provenance": {
+      "synthetic_outputs": true,
+      "producer": "handcrafted-format-cache",
+      "executed_models": [],
+      "intended_entity_teacher": "Maverick（未运行）",
+      "intended_event_teacher": "UIE 与文档内事件共指模型（均未运行）",
+      "warning": "这些预测由示例作者手工构造，仅演示离线缓存格式；不是 Maverick/UIE 或任何实际检查点的推断结果，不可计入模型性能。"
+    },
+    "mentions": [
+      {"id": "te1", "sentence_id": "lp.synthetic.1", "start": 0, "end": 2, "kind": "entity", "text": "The prince"},
+      {"id": "te2", "sentence_id": "lp.synthetic.1", "start": 3, "end": 5, "kind": "entity", "text": "the fox"},
+      {"id": "te3", "sentence_id": "lp.synthetic.1", "start": 5, "end": 7, "kind": "entity", "text": "a lantern"},
+      {"id": "tv1", "sentence_id": "lp.synthetic.1", "start": 2, "end": 3, "kind": "event", "text": "gave"},
+      {"id": "tv2", "sentence_id": "lp.synthetic.1", "start": 8, "end": 9, "kind": "event", "text": "departed"},
+      {"id": "tv3", "sentence_id": "lp.synthetic.2", "start": 0, "end": 2, "kind": "event", "text": "The departure"},
+      {"id": "te4", "sentence_id": "lp.synthetic.2", "start": 3, "end": 5, "kind": "entity", "text": "the fox"},
+      {"id": "te5", "sentence_id": "lp.synthetic.2", "start": 6, "end": 8, "kind": "entity", "text": "a letter"},
+      {"id": "tv4", "sentence_id": "lp.synthetic.2", "start": 9, "end": 10, "kind": "event", "text": "read"},
+      {"id": "te6", "sentence_id": "lp.synthetic.3", "start": 0, "end": 2, "kind": "entity", "text": "The prince"},
+      {"id": "te7", "sentence_id": "lp.synthetic.3", "start": 8, "end": 10, "kind": "entity", "text": "a ribbon"},
+      {"id": "tv5", "sentence_id": "lp.synthetic.3", "start": 2, "end": 3, "kind": "event", "text": "returned"},
+      {"id": "tv6", "sentence_id": "lp.synthetic.3", "start": 4, "end": 5, "kind": "event", "text": "packed"},
+      {"id": "tv7", "sentence_id": "lp.synthetic.3", "start": 7, "end": 8, "kind": "event", "text": "donated"}
+    ],
+    "clusters": {
+      "entity": [["te1", "te6"], ["te2", "te4"], ["te3"], ["te5"], ["te7"]],
+      "event": [["tv2", "tv3"], ["tv1"], ["tv4"], ["tv5"], ["tv6"], ["tv7"]]
+    }
+  }
+}

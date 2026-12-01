@@ -1,0 +1,89 @@
+{
+  "format": "damr-1",
+  "doc_id": "synthetic-implicit-baker",
+  "source_doc_id": "synthetic-original-baker-story-001",
+  "corpus": "synthetic",
+  "split": "test",
+  "synthetic": true,
+  "metadata": {
+    "purpose_zh": "原创构造的隐式角色格式样例；并非真实 LP/MS-AMR 数据或模型预测。",
+    "graph_origin": "handcrafted_synthetic_AMR_and_alignments",
+    "representation_zh": "ver0、ver1、ver2 复用各自父谓词节点，分别表示隐式装饰者 baker、打包物 cake、递送接受者 customer；不新增虚拟论元节点。implicit_role.parent 必须等于当前 node.id。",
+    "single_label_limit_zh": "当前六分类头每个节点只有一个标签、一个共指身份。同一谓词的多个隐式角色不能同时表示；它也不能在独立事件链和隐式角色链同时占位。遇到这种真实标注必须报告不支持或设计多角色扩展，不能静默覆盖、复制图节点或把不同身份合并。",
+    "explicit_role_guard_zh": "decorate-01 没有显式 :ARG0；pack-01 没有显式 :ARG1；deliver-01 没有显式 :ARG2。已存在的显式论元不得再标为同角色隐式论元。",
+    "gold_scope_zh": "amr_clusters 是合成图参考答案；无 text_gold、无 teacher。隐式角色通常没有自己的文本跨度，不能为它们伪造对齐。这里 align 对齐的是父谓词本身。"
+  },
+  "sentences": [
+    {
+      "id": "implicit.baker.1",
+      "text": "A baker wrapped a cake for a customer.",
+      "tokens": ["A", "baker", "wrapped", "a", "cake", "for", "a", "customer", "."],
+      "speaker": "narrator",
+      "root": "implicit.baker.1::w",
+      "nodes": [
+        {"id": "implicit.baker.1::w", "variable": "w", "concept": "wrap-01", "type": "ver", "align": [2]},
+        {"id": "implicit.baker.1::b", "variable": "b", "concept": "baker", "type": "ent", "align": [1]},
+        {"id": "implicit.baker.1::c", "variable": "c", "concept": "cake", "type": "ent", "align": [4]},
+        {"id": "implicit.baker.1::u", "variable": "u", "concept": "customer", "type": "ent", "align": [7]}
+      ],
+      "attributes": [],
+      "edges": [
+        ["implicit.baker.1::w", ":ARG0", "implicit.baker.1::b"],
+        ["implicit.baker.1::w", ":ARG1", "implicit.baker.1::c"],
+        ["implicit.baker.1::w", ":beneficiary", "implicit.baker.1::u"]
+      ]
+    },
+    {
+      "id": "implicit.baker.2",
+      "text": "The cake was decorated.",
+      "tokens": ["The", "cake", "was", "decorated", "."],
+      "speaker": "narrator",
+      "root": "implicit.baker.2::d",
+      "nodes": [
+        {"id": "implicit.baker.2::d", "variable": "d", "concept": "decorate-01", "type": "ver0", "align": [3], "implicit_role": {"parent": "implicit.baker.2::d", "role": "ARG0"}},
+        {"id": "implicit.baker.2::c", "variable": "c", "concept": "cake", "type": "ent", "align": [1]}
+      ],
+      "attributes": [],
+      "edges": [["implicit.baker.2::d", ":ARG1", "implicit.baker.2::c"]]
+    },
+    {
+      "id": "implicit.baker.3",
+      "text": "The baker packed carefully.",
+      "tokens": ["The", "baker", "packed", "carefully", "."],
+      "speaker": "narrator",
+      "root": "implicit.baker.3::p",
+      "nodes": [
+        {"id": "implicit.baker.3::p", "variable": "p", "concept": "pack-01", "type": "ver1", "align": [2], "implicit_role": {"parent": "implicit.baker.3::p", "role": "ARG1"}},
+        {"id": "implicit.baker.3::b", "variable": "b", "concept": "baker", "type": "ent", "align": [1]},
+        {"id": "implicit.baker.3::c", "variable": "c", "concept": "careful", "type": "func", "align": [3]}
+      ],
+      "attributes": [],
+      "edges": [
+        ["implicit.baker.3::p", ":ARG0", "implicit.baker.3::b"],
+        ["implicit.baker.3::p", ":manner", "implicit.baker.3::c"]
+      ]
+    },
+    {
+      "id": "implicit.baker.4",
+      "text": "The baker delivered the cake.",
+      "tokens": ["The", "baker", "delivered", "the", "cake", "."],
+      "speaker": "narrator",
+      "root": "implicit.baker.4::d",
+      "nodes": [
+        {"id": "implicit.baker.4::d", "variable": "d", "concept": "deliver-01", "type": "ver2", "align": [2], "implicit_role": {"parent": "implicit.baker.4::d", "role": "ARG2"}},
+        {"id": "implicit.baker.4::b", "variable": "b", "concept": "baker", "type": "ent", "align": [1]},
+        {"id": "implicit.baker.4::c", "variable": "c", "concept": "cake", "type": "ent", "align": [4]}
+      ],
+      "attributes": [],
+      "edges": [
+        ["implicit.baker.4::d", ":ARG0", "implicit.baker.4::b"],
+        ["implicit.baker.4::d", ":ARG1", "implicit.baker.4::c"]
+      ]
+    }
+  ],
+  "amr_clusters": [
+    ["implicit.baker.1::b", "implicit.baker.2::d", "implicit.baker.3::b", "implicit.baker.4::b"],
+    ["implicit.baker.1::c", "implicit.baker.2::c", "implicit.baker.3::p", "implicit.baker.4::c"],
+    ["implicit.baker.1::u", "implicit.baker.4::d"]
+  ]
+}
