@@ -1,6 +1,6 @@
 
 
-# Document AMR coreference resolution for text summurization
+# LLM-Assisted Information-Extraction-Guided Abstract Meaning Representation Coreference Resolution with Application to Abstractive Summarization
    
 
 
@@ -72,4 +72,4 @@ If there are some bugs, please contact [us](fqiankun@gmail.com).
 python ./damr/training.py
 ```
 
-
+## 4. More details to be 
